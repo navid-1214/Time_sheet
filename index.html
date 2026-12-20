@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102b46">
+<title>ثبت مأموریت روزانه</title>
+<style>
+:root{--navy:#102b46;--blue:#1769aa;--bg:#f2f5f8;--card:#fff;--text:#172536;--muted:#6b7785;--line:#e1e7ee;--green:#16845b;--red:#bd3e42}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--text)}
+header{background:linear-gradient(135deg,#102b46,#174c76);color:#fff;padding:25px 18px 28px;border-radius:0 0 24px 24px}
+.wrap{max-width:760px;margin:auto;padding:0 14px 34px}header .wrap{padding-bottom:0}
+h1{font-size:22px;margin:0 0 7px}header p{margin:0;color:#d7e5f2;font-size:13px}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:17px 0}
+.pill{font-size:12px;background:#ffffff20;padding:7px 11px;border-radius:30px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 5px 18px #102b4608}
+.card h2{font-size:17px;margin:0 0 14px}.muted{color:var(--muted);font-size:12px;line-height:1.8}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+button,.filebtn{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-size:14px;font-weight:650;cursor:pointer}
+.primary{background:var(--blue);color:#fff}.secondary,.filebtn{background:#edf3f8;color:var(--navy)}.danger{background:#fff0f0;color:var(--red)}
+button:disabled{opacity:.45;cursor:not-allowed}
+label{display:block;font-size:13px;font-weight:650;margin-bottom:8px}
+input[type=text],textarea{width:100%;border:1px solid #ccd6e0;border-radius:12px;padding:13px;font:inherit;font-size:15px;background:#fff;color:var(--text);outline:none}
+input:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px #1769aa18}
+textarea{min-height:115px;resize:vertical;line-height:1.8}
+.stephead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.stepcount{font-size:12px;color:var(--muted)}
+.progress{height:6px;background:#e9eef3;border-radius:10px;overflow:hidden;margin:10px 0 20px}.bar{height:100%;width:0;background:var(--blue);transition:width .2s}
+.fieldhint{font-size:12px;color:var(--muted);margin-top:7px}
+.wheels{display:flex;gap:12px;justify-content:center;align-items:center;direction:ltr;padding:8px 0}
+.wheelbox{width:112px;text-align:center}.wheel-label{font-size:12px;color:var(--muted);margin-bottom:7px}
+.wheel{height:210px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;border-radius:14px;position:relative;background:linear-gradient(#f4f7fa,#fff 25%,#fff 75%,#f4f7fa);scrollbar-width:none}
+.wheel::-webkit-scrollbar{display:none}.wheel:before{content:"";position:sticky;display:block;top:84px;height:42px;margin-bottom:-42px;border-top:1px solid #8aa8c3;border-bottom:1px solid #8aa8c3;pointer-events:none;z-index:2}
+.wheelitem{height:42px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-size:19px;color:#9aa5b1}
+.wheelitem.selected{color:var(--navy);font-size:23px;font-weight:750}
+.colon{font-size:28px;font-weight:700;color:var(--navy);padding-top:22px}
+.summary{background:#f5f8fb;border-radius:13px;padding:12px;font-size:13px;line-height:1.9}
+.entry{border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.entry strong{font-size:13px}.entry small{display:block;color:var(--muted);margin-top:5px;line-height:1.7}
+.empty{text-align:center;padding:20px;color:var(--muted);font-size:13px}
+.status{font-size:12px;color:var(--green);margin-top:9px;min-height:18px}
+.hidden{display:none!important}
+input[type=file]{display:none}
+footer{text-align:center;color:#84909c;font-size:11px;padding:12px}
+@media(max-width:420px){.card{padding:15px}.wheelbox{width:105px}.wheel{height:198px}.wheel:before{top:78px}.wheelitem{height:40px}.colon{padding-top:20px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>ثبت مأموریت روزانه</h1>
+  <p>ثبت مرحله‌ای مأموریت‌ها و دریافت خروجی اکسل</p>
+  <div class="topline"><span class="pill" id="countPill">۰ مأموریت ثبت‌شده</span><span class="pill">ذخیره روی همین دستگاه</span></div>
+</div></header>
+<main class="wrap">
+  <section class="card" id="startCard">
+    <h2>مدیریت مأموریت‌ها</h2>
+    <p class="muted">برای شروع، مأموریت جدید را ثبت کن. اگر فایل اکسل قبلی را داری، یک‌بار واردش کن تا اطلاعات قبلی هم در خروجی‌های بعدی باقی بماند.</p>
+    <div class="actions">
+      <button class="primary" id="newBtn">＋ ثبت مأموریت جدید</button>
+      <button class="secondary" id="exportBtn">↓ دریافت خروجی اکسل</button>
+      <label class="filebtn" for="importFile">＋ واردکردن اکسل قبلی</label>
+      <input id="importFile" type="file" accept=".xlsx,.xls">
+    </div>
+    <div class="status" id="status"></div>
+  </section>
+
+  <section class="card hidden" id="formCard">
+    <div class="stephead"><h2 id="stepTitle">شرح عملیات</h2><span class="stepcount" id="stepCount">مرحله ۱ از ۷</span></div>
+    <div class="progress"><div class="bar" id="progressBar"></div></div>
+    <div id="fieldArea"></div>
+    <div class="actions">
+      <button class="secondary" id="backBtn">مرحله قبل</button>
+      <button class="primary" id="nextBtn">تأیید و ادامه</button>
+      <button class="secondary" id="cancelBtn">انصراف</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="stephead"><h2>سوابق ثبت‌شده</h2><span class="stepcount" id="entryCount">۰ مورد</span></div>
+    <div id="entries"><div class="empty">هنوز مأموریتی ثبت نشده است.</div></div>
+  </section>
+  <footer>اطلاعات در حافظه مرورگر همین دستگاه نگهداری می‌شود. برای نگهداری نسخه پشتیبان، خروجی اکسل بگیر.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+(() => {
+ const HEADERS = ["ردیف","شرح عملیات","تاریخ","ساعت شروع"," ساعت پایان","استان","نتیجه مراجعه"];
+ const KEY = "daily-mission-log-v1";
+ const $ = id => document.getElementById(id);
+ let records = [];
+ let step = 1;
+ let draft = {description:"",date:"",start:"08:00",end:"17:00",province:"",result:""};
+ const steps = [
+  {key:"description",title:"شرح عملیات",type:"textarea",hint:"شرح مأموریت را وارد کن."},
+  {key:"date",title:"تاریخ",type:"text",hint:"با قالب شمسی وارد کن؛ مانند ۱۴۰۵/۰۹/۱۸."},
+  {key:"start",title:"ساعت شروع",type:"time",hint:"ساعت و دقیقه را با چرخاندن انتخاب‌گر تنظیم کن."},
+  {key:"end",title:"ساعت پایان",type:"time",hint:"ساعت و دقیقه را با چرخاندن انتخاب‌گر تنظیم کن."},
+  {key:"province",title:"استان",type:"text",hint:"نام استان را وارد کن؛ مانند خراسان رضوی."},
+  {key:"result",title:"نتیجه مراجعه",type:"textarea",hint:"نتیجه یا اقدام انجام‌شده را وارد کن."}
+ ];
+ const fa = n => String(n).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[+d]);
+ const latin = s => String(s??"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+ function load(){try{records=JSON.parse(localStorage.getItem(KEY)||"[]")}catch{records=[]} renderRecords()}
+ function save(){localStorage.setItem(KEY,JSON.stringify(records));renderRecords()}
+ function renderRecords(){
+  $("countPill").textContent=fa(records.length)+" مأموریت ثبت‌شده";
+  $("entryCount").textContent=fa(records.length)+" مورد";
+  const box=$("entries");
+  if(!records.length){box.innerHTML='<div class="empty">هنوز مأموریتی ثبت نشده است.</div>';return}
+  box.innerHTML="";
+  records.slice().reverse().forEach((r,rev)=>{
+   const idx=records.length-1-rev, el=document.createElement("div");el.className="entry";
+   const info=document.createElement("div");
+   const strong=document.createElement("strong");strong.textContent=`ردیف ${r.no} · ${r.date||"بدون تاریخ"}`;
+   const small=document.createElement("small");small.textContent=`${r.description||""} | ${r.start||"--:--"} تا ${r.end||"--:--"} | ${r.province||""} | ${r.result||""}`;
+   info.append(strong,small);
+   const del=document.createElement("button");del.className="danger";del.textContent="حذف";del.onclick=()=>{if(confirm("این مأموریت حذف شود؟")){records.splice(idx,1);records.forEach((x,i)=>x.no=i+1);save()}};
+   el.append(info,del);box.append(el);
+  });
+ }
+ function wheelMarkup(kind,value){
+  const [h,m]=value.split(":").map(Number);
+  return `<div class="wheels" dir="ltr">
+   <div class="wheelbox"><div class="wheel-label">ساعت</div><div class="wheel" id="${kind}Hour">${Array.from({length:24},(_,i)=>`<div class="wheelitem" data-v="${i}">${String(i).padStart(2,"0")}</div>`).join("")}</div></div>
+   <div class="colon">:</div>
+   <div class="wheelbox"><div class="wheel-label">دقیقه</div><div class="wheel" id="${kind}Minute">${Array.from({length:60},(_,i)=>`<div class="wheelitem" data-v="${i}">${String(i).padStart(2,"0")}</div>`).join("")}</div></div>
+  </div>`;
+ }
+ function setupWheel(kind,value){
+  const [h,m]=value.split(":").map(Number);
+  [["Hour",h],["Minute",m]].forEach(([suffix,num])=>{
+   const el=$(`${kind}${suffix}`), items=[...el.children];
+   el.scrollTop=num*42;
+   const mark=()=>{const n=Math.max(0,Math.min(items.length-1,Math.round(el.scrollTop/42)));items.forEach((it,i)=>it.classList.toggle("selected",i===n));};
+   el.addEventListener("scroll",()=>{mark();const hh=kind==="start"?"start":"end";const hour=+$(`${kind}Hour`).scrollTop/42|0;const minute=+$(`${kind}Minute`).scrollTop/42|0;draft[hh]=String(Math.min(23,hour)).padStart(2,"0")+":"+String(Math.min(59,minute)).padStart(2,"0")});
+   requestAnimationFrame(mark);
+  });
+ }
+ function showStep(){
+  const s=steps[step-1];$("stepTitle").textContent=s.title;$("stepCount").textContent=`مرحله ${fa(step)} از ${fa(steps.length)}`;
+  $("progressBar").style.width=(step/steps.length*100)+"%";
+  const area=$("fieldArea");area.innerHTML="";
+  const label=document.createElement("label");label.textContent=s.title;area.append(label);
+  if(s.type==="textarea"){
+   const input=document.createElement("textarea");input.value=draft[s.key];input.id="stepInput";input.placeholder=s.key==="description"?"مثلاً مراجعه جهت بررسی و رفع خرابی ...":"نتیجه مراجعه را بنویس...";
+   input.oninput=()=>draft[s.key]=input.value;area.append(input);
+  }else if(s.type==="text"){
+   const input=document.createElement("input");input.type="text";input.id="stepInput";input.value=draft[s.key];input.placeholder=s.key==="date"?"۱۴۰۵/۰۹/۱۸":"نام استان";input.oninput=()=>draft[s.key]=input.value;area.append(input);
+  }else{
+   area.insertAdjacentHTML("beforeend",wheelMarkup(s.key,draft[s.key]));setupWheel(s.key,draft[s.key]);
+  }
+  const hint=document.createElement("div");hint.className="fieldhint";hint.textContent=s.hint;area.append(hint);
+  $("backBtn").disabled=step===1;$("nextBtn").textContent=step===steps.length?"ثبت مأموریت":"تأیید و ادامه";
+ }
+ function start(){draft={description:"",date:"",start:"08:00",end:"17:00",province:"",result:""};step=1;$("formCard").classList.remove("hidden");$("startCard").classList.add("hidden");showStep()}
+ function finish(){
+  const r={no:records.length+1,description:draft.description.trim(),date:latin(draft.date).trim(),start:draft.start,end:draft.end,province:draft.province.trim(),result:draft.result.trim()};
+  records.push(r);save();$("formCard").classList.add("hidden");$("startCard").classList.remove("hidden");$("status").textContent="مأموریت با موفقیت ثبت شد.";
+ }
+ $("newBtn").onclick=start;
+ $("cancelBtn").onclick=()=>{if(confirm("ثبت این مأموریت لغو شود؟")){$("formCard").classList.add("hidden");$("startCard").classList.remove("hidden")}};
+ $("backBtn").onclick=()=>{if(step>1){step--;showStep()}};
+ $("nextBtn").onclick=()=>{
+  const s=steps[step-1], value=draft[s.key];
+  if(s.type!=="time"&&!String(value||"").trim()){alert("لطفاً "+s.title+" را وارد کن.");return}
+  if(s.key==="date"&&!/^\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}$/.test(latin(value))){alert("تاریخ را با قالب سال/ماه/روز وارد کن؛ مانند ۱۴۰۵/۰۹/۱۸.");return}
+  if(step<steps.length){step++;showStep()}else finish();
+ };
+ $("exportBtn").onclick=()=>{
+  if(!window.XLSX){alert("کتابخانه اکسل بارگذاری نشده است. اتصال اینترنت را بررسی کن.");return}
+  if(!records.length){alert("هنوز داده‌ای برای خروجی گرفتن وجود ندارد.");return}
+  const rows=[HEADERS,...records.map(r=>[r.no,r.description,r.date,r.start,r.end,r.province,r.result])];
+  const ws=XLSX.utils.aoa_to_sheet(rows);
+  ws["!cols"]=[{wch:8},{wch:55},{wch:16},{wch:14},{wch:14},{wch:20},{wch:45}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Sheet1");
+  XLSX.writeFile(wb,"گزارش روزانه شعب.xlsx");
+  $("status").textContent="فایل اکسل آماده شد.";
+ };
+ $("importFile").onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+   if(!window.XLSX)throw new Error("کتابخانه اکسل بارگذاری نشده است.");
+   const data=await file.arrayBuffer(),wb=XLSX.read(data,{type:"array"}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true});
+   const imported=[];
+   const excelTime=v=>{if(typeof v==="number"&&Number.isFinite(v)){const mins=Math.round((v%1)*1440);return String(Math.floor(mins/60)%24).padStart(2,"0")+":"+String(mins%60).padStart(2,"0")}if(v instanceof Date)return String(v.getHours()).padStart(2,"0")+":"+String(v.getMinutes()).padStart(2,"0");return String(v??"")};
+   rows.slice(1).forEach(row=>{
+    if(!row||!row.some(v=>String(v??"").trim()))return;
+    imported.push({no:imported.length+1,description:String(row[1]??""),date:String(row[2]??""),start:excelTime(row[3]),end:excelTime(row[4]),province:String(row[5]??""),result:String(row[6]??"")});
+   });
+   if(confirm(`${fa(imported.length)} ردیف از فایل خوانده شد. اطلاعات فعلی با اطلاعات این فایل جایگزین شود؟`)){records=imported;save();$("status").textContent="اطلاعات فایل اکسل وارد شد."}
+  }catch(err){alert("خواندن فایل ناموفق بود: "+err.message)}
+  e.target.value="";
+ };
+ load();
+})();
+</script>
+</body></html>
