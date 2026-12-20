@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0e13">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="time-sheet-offline-build" content="v2">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>TIME SHEET</title>
@@ -345,17 +346,34 @@ function offlineAccess(){
   show('برای باز شدن آفلاینِ نسخهٔ وب، برنامه را روی HTTPS و در مرورگر سازگار باز کن.','warn');return;
  }
  const worker=navigator.serviceWorker;
- let failed=false;
- const refresh=()=>{
-  if(worker.controller)show(navigator.onLine?'آمادهٔ استفادهٔ آفلاین':'آفلاین · ثبت و خروجی اکسل فعال است','ready');
-  else if(failed)show('آماده‌سازی آفلاین انجام نشد. با اینترنت دوباره برنامه را باز کن.','warn');
-  else show('در حال آماده‌سازی برای استفادهٔ آفلاین…','waiting');
+ const build=document.querySelector('meta[name="time-sheet-offline-build"]').content;
+ let failed=false, seq=0;
+ function checkCache(controller,repair){
+  return new Promise(resolve=>{
+   const channel=new MessageChannel();
+   const done=value=>{clearTimeout(timer);channel.port1.close();resolve(value);};
+   const timer=setTimeout(()=>done(false),4500);
+   channel.port1.onmessage=e=>done(e.data?.build===build&&e.data.ready===true);
+   try{controller.postMessage({type:'time-sheet-offline-check',repair},[channel.port2]);}catch{done(false);}
+  });
+ }
+ const refresh=async()=>{
+  const ticket=++seq,controller=worker.controller, online=navigator.onLine;
+  if(controller){
+   const ready=await checkCache(controller,online);
+   if(ticket!==seq)return;
+   if(ready){show(online?'آفلاین آماده است ✓':'آفلاین · ثبت و خروجی اکسل فعال است','ready');return;}
+  }
+  if(failed||controller||!online){
+   show(online?'نسخهٔ آفلاین هنوز تأیید نشده. بررسی کن index.html و sw.js کنار هم منتشر شده‌اند؛ سپس صفحه را تازه کن.':'نسخهٔ آفلاین آماده نیست. یک‌بار با اینترنت وارد همین برنامه شو.','warn');
+  }else show('در حال آماده‌سازی برای استفادهٔ آفلاین…','waiting');
  };
  worker.addEventListener('controllerchange',refresh);
  window.addEventListener('online',refresh);window.addEventListener('offline',refresh);
+ window.addEventListener('pageshow',refresh);
  refresh();
- worker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{
-  const monitor=w=>{if(!w)return;const check=()=>{if(w.state==='redundant'&&!worker.controller){failed=true;refresh();}};w.addEventListener('statechange',check);check();};
+ if(navigator.onLine||!worker.controller)worker.register('./sw.js',{scope:'./',updateViaCache:'none'}).then(reg=>{
+  const monitor=w=>{if(!w)return;const check=()=>{if(w.state==='redundant'){failed=true;refresh();}};w.addEventListener('statechange',check);check();};
   monitor(reg.installing);reg.addEventListener('updatefound',()=>monitor(reg.installing));
   refresh();
  }).catch(()=>{failed=true;refresh();});
